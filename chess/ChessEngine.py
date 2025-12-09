@@ -1,6 +1,11 @@
+"""
+Chess game engine - handles game logic and rules
+"""
 import pygame
+from models import Move, CastleRights
 
-class GameState():
+
+class GameState:
     def __init__(self):
         pygame.mixer.init()
 
@@ -41,12 +46,13 @@ class GameState():
         cloned_state.moveLog = list(self.moveLog)  # Sao chép lịch sử nước đi
         return cloned_state
     
-    def makeMove(self, move, check):
-        self.board[move.startRow][move.startCol]  = "--"  
+    def makeMove(self, move, check=False):
+        """Make a move on the board"""
+        self.board[move.startRow][move.startCol] = "--"
         self.board[move.endRow][move.endCol] = move.pieceMoved
-        if check == True:
-            not self.moveLog.append(move) # log the move so we can undo it later
-        else:
+        
+        # Log the move so we can undo it later (only if not checking)
+        if not check:
             self.moveLog.append(move)
         self.whiteToMove = not self.whiteToMove
         if move.pieceMoved == 'wK':
@@ -340,60 +346,7 @@ class GameState():
 
 
 
-class CastleRights():
-    def __init__(self, wks, bks, wqs, bqs):
-        self.wks = wks
-        self.bks = bks
-        self.wqs = wqs
-        self.bqs = bqs
-                                        
-class Move():
-    # map keys to values
-    # key : value
+# Move and CastleRights classes are now in models.py
 
-    ranksToRows = {"1":7, "2":6, "3":5, "4":4, "5":3, "6":2, "7":1, "8":0}
-    
-    rowsToRanks = {v: k for k , v in ranksToRows.items()}
-
-    filesToCols = {"a":0, "b":1, "c":2, "d":3, "e":4, "f":5, "g":6, "h":7}
-    
-    colsToFiles = {v: k for k , v in filesToCols.items()}
-
-    def __init__(self, startSq, endSq, board, isEnpassantMove = False, isCastleMove = False):
-        self.startRow = startSq[0]
-        self.startCol = startSq[1]
-        self.endRow = endSq[0]
-        self.endCol = endSq[1]
-        self.pieceMoved = board[self.startRow][self.startCol]  
-        self.pieceCaptured = board[self.endRow][self.endCol]  
-        # pawn promotion
-        self.isPawnPromotion = (self.pieceMoved == 'wp' and self.endRow == 0) or (self.pieceMoved == 'bp' and self.endRow == 7)
-
-        # EnpassantMove    
-        self.isEnpassantMove = isEnpassantMove
-        if self.isEnpassantMove:
-            # Kiểm tra nếu là quân trắng thì quân đen được bắt và ngược lại
-            if self.pieceMoved[0] == 'w':
-                self.pieceCaptured = 'bp'
-            else:
-                self.pieceCaptured = 'wp' 
-
-        # Castle move
-        self.isCastleMove = isCastleMove    
-
-        self.moveID = self.startRow * 1000 + self.startCol * 100 + self.endRow * 10 + self.endCol
-
-    
-    def __eq__(self, other):
-        if isinstance (other, Move):
-            return self.moveID == other.moveID
-        return False
-
-    def getChessNotation(self):
-        return self.getRankFile(self.startRow, self.startCol) + self.getRankFile(self.endRow, self.endCol)
-
-    def getRankFile(self, r, c):
-        return self.colsToFiles[c] + self.rowsToRanks[r]
-
-
+# Move class is now in models.py
 
